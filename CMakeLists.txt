@@ -57,6 +57,8 @@ FetchContent_MakeAvailable(raylib)
 # -----------------------------------------------------------------------------
 add_executable(pirouette
     src/main.cpp
+    src/entity.cpp
+    src/map.cpp
 )
 
 target_compile_features(pirouette PRIVATE cxx_std_20)
