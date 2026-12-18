@@ -1,7 +1,12 @@
 #pragma once
 
 #include <raylib.h>
+#include <vector>
 #include "map.h"
+
+struct EntityBuckets{
+    
+};
 
 struct Entity {
     float x;
