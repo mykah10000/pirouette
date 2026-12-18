@@ -1,6 +1,13 @@
 #include "config.h"
 #include "entity.h"
 #include "map.h"
+#include "player.h"
+#include <raylib.h>
+#include <list>
+#include <algorithm>
+#include <unordered_set>
+
+std::unordered_set<int> pressedKeysSet;
 
 void enterBorderless(){
     const int monitor = GetCurrentMonitor();
@@ -19,9 +26,9 @@ int main(){
 
     //entities
 
-    map level{4000,4000};
-    Character player{0, 0, '@', GREEN};
-    Entity camera{0, 0 / 2};
+    Map level{4000,4000};
+    Player player{0, 0, '@', GREEN};
+    Entity camera{0, 0};
     Character tower{2000, 2000, 'I', BLUE};
 
     SetTargetFPS(240);
@@ -33,11 +40,16 @@ int main(){
     int ticksThisSecond = 0;
     int measuredTps = 0;
     double secondStart = previousTime;
-    bool moving = false;
-    int ticksTillMove = 0;
 
     while (!WindowShouldClose()){
 
+        //movement 
+        int keyPressed;
+        while ((keyPressed = GetKeyPressed()) != 0){
+            if(auto keyValue = actions.find(keyPressed); keyValue != actions.end() && pressedKeysSet.find(keyPressed) == pressedKeysSet.end()){
+                pressedKeysSet.insert(keyPressed);
+            }
+        }
 
         //tick system (128 ticks per second)
         const double now = GetTime();
@@ -50,43 +62,43 @@ int main(){
         while(accumulator >= tickLength && ticks < maxTicksPerFrame){
 
             //movement
-        if(moving){
-            --ticksTillMove;
-            if(ticksTillMove == 0){
-                moving = false;
+            for(auto i = pressedKeysSet.begin(); i != pressedKeysSet.end();){
+                if(IsKeyDown(*i)){
+                    actions.at(*i)(player,level);
+                    ++i;
+                } else {
+                    i = pressedKeysSet.erase(i);
+                }
             }
-        } else {
-            float dx = 0, dy = 0;
-            if(IsKeyPressed(KEY_W) || IsKeyDown(KEY_W)){
-                moving = true;
-                ticksTillMove = 16;
-                dy -= 1*((fontSize*8)/(ticksPerSecond/16));
-            }
-            if(IsKeyPressed(KEY_A) || IsKeyDown(KEY_A)){
-                moving = true;
-                ticksTillMove = 16;
-                dx -= 1*((fontSize*8)/(ticksPerSecond/16));
-            }
-            if(IsKeyPressed(KEY_D) || IsKeyDown(KEY_D)){
-                moving = true;
-                ticksTillMove = 16;
-                dx += 1*((fontSize*8)/(ticksPerSecond/16));
-            }
-            if(IsKeyPressed(KEY_S) || IsKeyDown(KEY_S)){
-                moving = true;
-                ticksTillMove = 16;
-                dy += 1*((fontSize*8)/(ticksPerSecond/16));
-            }
-            if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
-                moving = true;
-                ticksTillMove = 32;
-                player.attack(player, camera);
-            }
-            if(ticksTillMove > 0){
-                tryMove(camera,dx,dy, level);
-                tryMove(player, dx, dy, level);
-            }
-        }
+            // if(IsKeyPressed(KEY_W) || IsKeyDown(KEY_W)){
+            //     moving = true;
+            //     ticksTillMove = 16;
+            //     dy -= 1*((fontSize*8)/(ticksPerSecond/16));
+            // }
+            // if(IsKeyPressed(KEY_A) || IsKeyDown(KEY_A)){
+            //     moving = true;
+            //     ticksTillMove = 16;
+            //     dx -= 1*((fontSize*8)/(ticksPerSecond/16));
+            // }
+            // if(IsKeyPressed(KEY_D) || IsKeyDown(KEY_D)){
+            //     moving = true;
+            //     ticksTillMove = 16;
+            //     dx += 1*((fontSize*8)/(ticksPerSecond/16));
+            // }
+            // if(IsKeyPressed(KEY_S) || IsKeyDown(KEY_S)){
+            //     moving = true;
+            //     ticksTillMove = 16;
+            //     dy += 1*((fontSize*8)/(ticksPerSecond/16));
+            // }
+            // if(IsMouseButtonDown(MOUSE_BUTTON_LEFT) || IsMouseButtonDown(MOUSE_BUTTON_LEFT)){
+            //     moving = true;
+            //     ticksTillMove = 32;
+            //     player.attack(player, camera);
+            // }
+            // if(ticksTillMove > 0){
+            //     tryMove(camera,dx,dy, level);
+            //     tryMove(player, dx, dy, level);
+            // }
 
             //tick calculation
             accumulator -= tickLength;
@@ -106,6 +118,8 @@ int main(){
         //game loop (logic)
         BeginDrawing();
         ClearBackground(BLACK);
+        camera.x = player.x;
+        camera.y = player.y;
         drawEntity(player,camera);
         drawEntity(tower, camera);
         DrawFPS(10,10);

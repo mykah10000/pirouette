@@ -6,7 +6,6 @@
 struct Entity {
     float x;
     float y;
-
 };
 
 struct Character : Entity{
@@ -22,7 +21,7 @@ struct Object : Entity{
 
 void drawText(const Character& c);
 
-void tryMove(Entity& e, float dx, float dy, map m);
+void tryMove(Entity& e, float dx, float dy, Map m);
 
 void drawEntity(Character& c, Entity camera);
 

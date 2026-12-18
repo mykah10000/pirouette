@@ -59,6 +59,7 @@ add_executable(pirouette
     src/main.cpp
     src/entity.cpp
     src/map.cpp
+    src/player.cpp
 )
 
 target_compile_features(pirouette PRIVATE cxx_std_20)

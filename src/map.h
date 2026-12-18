@@ -1,6 +1,6 @@
 #pragma once
 
-struct map{
+struct Map{
     float horizontal;
     float vertical;
 };

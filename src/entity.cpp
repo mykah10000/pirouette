@@ -15,7 +15,7 @@ void drawEntity(Character& c, Entity camera){
     DrawText(text, relativePosition.x + GetScreenWidth()/2, relativePosition.y  + GetScreenHeight()/2, fontSize, c.color);
 }
 
-void tryMove(Entity& e, float dx, float dy, map m){
+void tryMove(Entity& e, float dx, float dy, Map m){
     e.x = std::clamp(e.x + dx, 0.f, m.horizontal-1);
     e.y = std::clamp(e.y + dy, 0.f, m.vertical-1);
 }
